@@ -485,6 +485,25 @@ impl Pdf {
         css: &str,
         fonts: Vec<(String, Vec<u8>)>,
     ) -> Result<Self> {
+        #[cfg(feature = "writer")]
+        {
+            Self::from_html_css_with_fonts_impl(html, css, fonts)
+        }
+        #[cfg(not(feature = "writer"))]
+        {
+            let _ = (html, css, fonts);
+            Err(crate::error::Error::Unsupported(
+                "HTML+CSS PDF creation requires the `writer` feature".to_string(),
+            ))
+        }
+    }
+
+    #[cfg(feature = "writer")]
+    fn from_html_css_with_fonts_impl(
+        html: &str,
+        css: &str,
+        fonts: Vec<(String, Vec<u8>)>,
+    ) -> Result<Self> {
         use crate::html_css::css::{apply_inline_declarations, cascade, parse_stylesheet};
         use crate::html_css::html::{extract_stylesheets, parse_document, StylesheetSource};
         use crate::html_css::layout::{build_box_tree, run_layout};

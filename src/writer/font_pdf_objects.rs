@@ -132,7 +132,7 @@ pub fn build_embedded_font_objects(
                 // are the full unsubset face. NEW_FROM_GLYPHS sequence
                 // would compact to 0,1,2... which would mismatch the
                 // CFF charset positions.
-                let remapper = subsetter::GlyphRemapper::new();
+                let remapper = GlyphRemapper::new();
                 (bytes, remapper)
             },
         };

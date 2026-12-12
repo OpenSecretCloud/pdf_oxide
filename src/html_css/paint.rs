@@ -621,7 +621,7 @@ pub fn resolve_root_font_size_px(root_styles: Option<&ComputedStyles<'_>>) -> f3
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "writer"))]
 mod tests {
     use super::*;
     use crate::html_css::css::{parse_stylesheet, ComputedStyles};

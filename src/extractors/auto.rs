@@ -1024,7 +1024,7 @@ impl AutoExtractor {
     pub fn prefetch_models(langs: &[OcrLanguage]) -> crate::Result<std::path::PathBuf> {
         let dir = Self::model_cache_dir();
         std::fs::create_dir_all(&dir).map_err(crate::error::Error::Io)?;
-        #[cfg(feature = "ocr-ort")]
+        #[cfg(feature = "ocr-download")]
         {
             let mut want: Vec<OcrLanguage> = langs.to_vec();
             if want.is_empty() {
@@ -1046,9 +1046,9 @@ impl AutoExtractor {
                 }
             }
         }
-        #[cfg(not(feature = "ocr-ort"))]
+        #[cfg(not(feature = "ocr-download"))]
         {
-            let _ = langs; // OCR models are only usable with the `ocr-ort` feature
+            let _ = langs; // HTTP model download requires the `ocr-download` (or `ocr`) feature
         }
         Ok(dir)
     }
@@ -1066,7 +1066,7 @@ impl AutoExtractor {
     /// bindings) should warn instead of reporting a misleading success.
     #[must_use]
     pub fn prefetch_available() -> bool {
-        cfg!(feature = "ocr-ort")
+        cfg!(feature = "ocr-download")
     }
 
     /// Provision exactly the models **this** extractor's configured
@@ -1097,9 +1097,9 @@ impl AutoExtractor {
     }
 
     /// Idempotent HTTP GET → file (atomic via a `.part` temp). Skips
-    /// when the destination already exists. `#[cfg(feature = "ocr-ort")]`
-    /// (download needs the `ureq` dep the `ocr-ort` feature pulls in).
-    #[cfg(feature = "ocr-ort")]
+    /// when the destination already exists. `#[cfg(feature = "ocr-download")]`
+    /// (download needs the `ureq` dep the `ocr-download` feature pulls in).
+    #[cfg(feature = "ocr-download")]
     fn http_fetch(url: &str, dest: &std::path::Path) -> crate::Result<()> {
         use std::io::Read;
         if dest.is_file() {

@@ -401,41 +401,7 @@ fn align_content_keyword(styles: &ComputedStyles<'_>, prop: &str) -> Option<Alig
 // Layout runner
 // ─────────────────────────────────────────────────────────────────────
 
-/// Layout result for one box: position relative to the containing block,
-/// and size in px. Positions are top-left origin (HTML semantics);
-/// the PAINT phase flips Y when emitting PDF.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct LayoutBox {
-    /// X in px from parent's content-box origin.
-    pub x: f32,
-    /// Y in px from parent's content-box origin.
-    pub y: f32,
-    /// Width in px (border-box).
-    pub width: f32,
-    /// Height in px (border-box).
-    pub height: f32,
-}
-
-impl LayoutBox {
-    /// Empty/zero box.
-    pub fn zero() -> Self {
-        Self {
-            x: 0.0,
-            y: 0.0,
-            width: 0.0,
-            height: 0.0,
-        }
-    }
-}
-
-/// Per-box-tree-id layout output.
-#[derive(Debug, Clone, Default)]
-pub struct LayoutResult {
-    /// Indexed by [`BoxId`] — `boxes[id as usize]` is that box's
-    /// position & size, or LayoutBox::zero() if the box wasn't laid
-    /// out (e.g. text content, which inline formatting handles).
-    pub boxes: Vec<LayoutBox>,
-}
+pub use super::{LayoutBox, LayoutResult};
 
 /// Compute layout for a [`BoxTree`] given a fixed available size and
 /// a base context for unit resolution.

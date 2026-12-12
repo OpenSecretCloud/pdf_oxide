@@ -180,7 +180,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let output_dir = PathBuf::from("benchmark_results");
     fs::create_dir_all(&output_dir)?;
 
+    #[cfg(feature = "writer")]
     let timestamp = chrono::Local::now().format("%Y%m%d_%H%M%S");
+    #[cfg(not(feature = "writer"))]
+    let timestamp = chrono::Utc::now().format("%Y%m%d_%H%M%S");
     let json_path = output_dir.join(format!("rust_benchmark_{}.json", timestamp));
 
     let json = serde_json::to_string_pretty(&summary)?;
