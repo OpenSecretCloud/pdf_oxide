@@ -90,25 +90,25 @@ jobs:
           key: ${{ runner.os }}-fips-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-fips-cargo-
 
-      - name: Build --no-default-features --features fips,icc
-        run: cargo build --no-default-features --features fips,icc
+      - name: Build --no-default-features --features fips,icc,writer
+        run: cargo build --no-default-features --features fips,icc,writer
 
-      - name: Test --no-default-features --features fips,icc
-        run: cargo test --no-default-features --features fips,icc
+      - name: Test --no-default-features --features fips,icc,writer
+        run: cargo test --no-default-features --features fips,icc,writer
 
       # FIPS-safe example run (cross-OS): the core scenarios use no weak crypto,
       # so they must work under the FIPS build. Demonstrates extraction /
       # conversion / create / search / edit / forms on Linux/macOS/Windows.
       # The FIPS *rejection* path (Standard Security R≤4 needs MD5+RC4 → refused;
       # only AES-256/SHA-2 R=6 is permitted, ISO 32000-1 §7.6) is covered by the
-      # `cargo test --features fips,icc` step above (encryption handler unit tests).
+      # `cargo test --features fips,icc,writer` step above (encryption handler unit tests).
       - name: Run FIPS-safe Rust examples (cross-OS, with assertions)
         shell: bash
         run: |
           set -uo pipefail
           PDF=tests/fixtures/simple.pdf
           out_dir="${RUNNER_TEMP:-/tmp}"
-          FEAT="--no-default-features --features fips,icc"
+          FEAT="--no-default-features --features fips,icc,writer"
           fail() { echo "ASSERT FAILED: $1"; exit 1; }
           run() { # run <expect> -- <cargo-run-args...>
             local expect="$1"; shift; [ "$1" = "--" ] && shift

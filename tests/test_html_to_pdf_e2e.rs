@@ -5,6 +5,8 @@
 //! layout → paginate → paint → PdfWriter → re-open via PdfDocument →
 //! extract_text round-trip.
 
+#![cfg(feature = "writer")]
+
 use pdf_oxide::api::Pdf;
 use pdf_oxide::PdfDocument;
 

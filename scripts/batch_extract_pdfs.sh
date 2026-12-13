@@ -14,7 +14,7 @@
 #   - Log file at /tmp/extraction_output.log
 #
 
-set -e
+set -eo pipefail
 
 echo "=== PDF Batch Extraction Script ==="
 echo ""
@@ -36,7 +36,7 @@ echo "PDFs will be extracted from: /home/yfedoseev/projects/pdf_oxide_tests/pdfs
 echo "Output format: Markdown (.md files)"
 echo ""
 
-cargo run --release --bin export_to_markdown -- \
+cargo run --release --features cli-bins --bin export_to_markdown -- \
     --input-dir /home/yfedoseev/projects/pdf_oxide_tests/pdfs \
     --output-dir "$OUTPUT_DIR" \
     --verbose 2>&1 | tee /tmp/extraction_output.log

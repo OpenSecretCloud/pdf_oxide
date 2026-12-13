@@ -434,7 +434,7 @@ jobs:
           node-version: '20'
 
       - name: Build FIPS Rust libs
-        run: cargo build --release --target ${{ matrix.target }} --no-default-features --features fips,icc
+        run: cargo build --release --target ${{ matrix.target }} --no-default-features --features fips,icc,writer
 
       - name: Stage staticlib for node-gyp
         shell: bash
@@ -696,7 +696,7 @@ jobs:
           restore-keys: ${{ runner.os }}-${{ matrix.target }}-fips-cargo-v3-
 
       - name: Build cdylib with FIPS feature
-        run: cargo build --release --target ${{ matrix.target }} --no-default-features --features fips,icc
+        run: cargo build --release --target ${{ matrix.target }} --no-default-features --features fips,icc,writer
 
       - name: Stage RID-specific lib
         shell: bash
@@ -880,7 +880,7 @@ jobs:
           restore-keys: ${{ runner.os }}-${{ matrix.target }}-fips-cargo-v3-
 
       - name: Build static lib with FIPS feature
-        run: cargo build --release --target ${{ matrix.target }} --no-default-features --features fips,icc
+        run: cargo build --release --target ${{ matrix.target }} --no-default-features --features fips,icc,writer
 
       - name: Stage go-fips lib
         shell: bash

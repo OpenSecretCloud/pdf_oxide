@@ -30,7 +30,9 @@ use crate::error::Result;
 use crate::fonts::GlyphRemapper;
 use crate::object::Object;
 use crate::writer::font_manager::EmbeddedFont;
+#[cfg(any(feature = "writer", test))]
 use crate::writer::object_serializer::ObjectSerializer;
+#[cfg(feature = "writer")]
 use std::collections::HashMap;
 
 /// Object IDs for one embedded-font dict graph. Returned by
@@ -71,6 +73,24 @@ pub struct EmbeddedFontIds {
 /// for every page that references the font, or the hex GIDs emitted in the
 /// content stream will not match the subset face's glyph indices.
 pub fn build_embedded_font_objects(
+    font: &mut EmbeddedFont,
+    id_alloc: impl FnMut() -> u32,
+) -> Result<(EmbeddedFontIds, Vec<(u32, Object)>, GlyphRemapper)> {
+    #[cfg(feature = "writer")]
+    {
+        build_embedded_font_objects_impl(font, id_alloc)
+    }
+    #[cfg(not(feature = "writer"))]
+    {
+        let _ = (font, id_alloc);
+        Err(crate::error::Error::Unsupported(
+            "embedded TrueType/OpenType font writing requires the `writer` feature".to_string(),
+        ))
+    }
+}
+
+#[cfg(feature = "writer")]
+fn build_embedded_font_objects_impl(
     font: &mut EmbeddedFont,
     mut id_alloc: impl FnMut() -> u32,
 ) -> Result<(EmbeddedFontIds, Vec<(u32, Object)>, GlyphRemapper)> {
@@ -254,6 +274,7 @@ pub fn build_embedded_font_objects(
 /// rejects anything else. It exists only so `EmbeddedFont`'s existing
 /// helpers can stay as `String`-returning APIs (their original v0.3.0
 /// callers were inspector code, not the writer).
+#[cfg(any(feature = "writer", test))]
 fn parse_widths_string_to_array(s: &str) -> Object {
     let mut stack: Vec<Vec<Object>> = vec![Vec::new()];
     let mut number = String::new();
@@ -321,5 +342,25 @@ mod tests {
             Object::Array(items) => assert!(items.is_empty()),
             other => panic!("expected empty array, got {other:?}"),
         }
+    }
+
+    #[cfg(not(feature = "writer"))]
+    #[test]
+    fn build_embedded_font_objects_requires_writer_feature() {
+        let font_path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/fonts/DejaVuSans.ttf");
+        let font_bytes = std::fs::read(font_path).expect("DejaVuSans.ttf fixture missing");
+        let mut font =
+            EmbeddedFont::from_data(Some("DejaVuSans".to_string()), font_bytes).expect("parse");
+        let mut next_id = 1u32;
+        let err = build_embedded_font_objects(&mut font, || {
+            let id = next_id;
+            next_id += 1;
+            id
+        })
+        .expect_err("embedded font writing without `writer` must fail cleanly");
+        assert!(
+            matches!(err, crate::error::Error::Unsupported(_)),
+            "expected Error::Unsupported, got: {err:?}"
+        );
     }
 }

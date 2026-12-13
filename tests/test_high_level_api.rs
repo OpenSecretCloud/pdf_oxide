@@ -567,6 +567,7 @@ mod markdown_styling_regression {
     /// pre-fix behaviour used proportional `DejaVuSans` for code on
     /// this path, which collapses table alignment. Courier-for-code is
     /// the documented trade-off; this guards it. (#523 Copilot review.)
+    #[cfg(feature = "writer")]
     #[test]
     fn fenced_code_block_uses_monospace_on_unicode_path() {
         // Greek capital sigma in the body forces the DejaVu/Unicode path;
@@ -609,6 +610,7 @@ mod markdown_styling_regression {
         assert!(text.contains("my_func_name"), "snake_case identifier mangled: {text:?}");
     }
 
+    #[cfg(feature = "writer")]
     #[test]
     fn unicode_heading_is_scaled() {
         // A Greek capital sigma forces the Unicode (DejaVu) font path;

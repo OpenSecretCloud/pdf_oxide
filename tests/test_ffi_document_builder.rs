@@ -73,6 +73,7 @@ fn ffi_document_builder_minimal_ascii() {
     unsafe { pdf_document_builder_free(builder) };
 }
 
+#[cfg(feature = "writer")]
 #[test]
 fn ffi_document_builder_embedded_font_cjk_round_trip() {
     let mut ec: i32 = -1;
@@ -121,6 +122,7 @@ fn ffi_document_builder_embedded_font_cjk_round_trip() {
     assert!(text.contains("Καλημέρα κόσμε"), "Greek missing: {text:?}");
 }
 
+#[cfg(feature = "writer")]
 #[test]
 fn ffi_document_builder_output_is_subsetted() {
     let mut ec = 0;
@@ -455,6 +457,7 @@ fn ffi_signature_field_in_pdf() {
 // Phase 2 — HTML+CSS pipeline through the C FFI
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "writer")]
 #[test]
 fn ffi_pdf_from_html_css_single_font() {
     let font_bytes = std::fs::read(DEJAVU_PATH).unwrap();
@@ -492,6 +495,7 @@ fn ffi_pdf_from_html_css_single_font() {
     assert!(text.contains("World"));
 }
 
+#[cfg(feature = "writer")]
 #[test]
 fn ffi_pdf_from_html_css_with_fonts_parallel_arrays() {
     let font_bytes = std::fs::read(DEJAVU_PATH).unwrap();

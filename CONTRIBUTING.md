@@ -158,7 +158,7 @@ cargo watch -x test
 > not just `test`. If your change touches FIPS-gated code, verify it
 > separately with:
 > ```bash
-> cargo test --no-default-features --features fips,icc
+> cargo test --no-default-features --features fips,icc,writer
 > ```
 > CI's own feature-matrix job (`cargo hack --each-feature`) excludes
 > `fips` from the powerset for the same reason and covers it with a

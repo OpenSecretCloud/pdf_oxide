@@ -16,7 +16,7 @@
 #   - Comparison report in /tmp/extraction_comparison_<timestamp>.txt
 #
 
-set -e
+set -eo pipefail
 
 echo "=== PDF Extraction Comparison ==="
 echo ""
@@ -43,7 +43,7 @@ echo "STEP 1: Extracting with export_to_markdown binary..."
 echo "Output directory: $OUTPUT_BINARY"
 echo ""
 
-cargo run --release --bin export_to_markdown -- \
+cargo run --release --features cli-bins --bin export_to_markdown -- \
     --input-dir /home/yfedoseev/projects/pdf_oxide_tests/pdfs \
     --output-dir "$OUTPUT_BINARY" \
     --verbose 2>&1 | tee /tmp/extraction_binary_${TIMESTAMP}.log

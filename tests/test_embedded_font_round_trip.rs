@@ -9,6 +9,8 @@
 //! malformed, extract_text returns garbage glyph IDs instead of the
 //! source string.
 
+#![cfg(feature = "writer")]
+
 use pdf_oxide::writer::{EmbeddedFont, PdfWriter};
 use pdf_oxide::PdfDocument;
 

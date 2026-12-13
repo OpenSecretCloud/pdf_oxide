@@ -24,6 +24,8 @@
 //! These tests lock in that behaviour: the output PDF is dramatically
 //! smaller than the input face, and `extract_text` still round-trips.
 
+#![cfg(feature = "writer")]
+
 use pdf_oxide::writer::{DocumentBuilder, EmbeddedFont};
 use pdf_oxide::PdfDocument;
 use std::path::Path;

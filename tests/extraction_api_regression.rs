@@ -925,7 +925,7 @@ fn permissions_none_on_unencrypted_pdf() {
 /// R=6 (AES-256) fixture in the FIPS-targeted test suite, so this
 /// assertion is gated to non-FIPS builds.
 #[test]
-#[cfg(not(feature = "fips"))]
+#[cfg(feature = "legacy-crypto")]
 fn permissions_some_on_encrypted_pdf() {
     let path = "tests/fixtures/encrypted_needs_password.pdf";
     if !std::path::Path::new(path).exists() {

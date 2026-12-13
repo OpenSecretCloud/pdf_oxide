@@ -49,7 +49,7 @@ cargo clippy --all-targets
 > `legacy-crypto` are mutually exclusive by design (`compile_error!`;
 > FIPS 140-3 forbids the MD5 `legacy-crypto` pulls in) and `--all-features`
 > enables both at once. Test FIPS-gated code separately:
-> `cargo test --no-default-features --features fips,icc`. See
+> `cargo test --no-default-features --features fips,icc,writer`. See
 > [CONTRIBUTING.md](../CONTRIBUTING.md#4-test-your-changes) for details.
 > (`cargo-deny` is the one exception — it only reads `Cargo.toml`
 > metadata and never compiles, so `--all-features` is safe there.)
