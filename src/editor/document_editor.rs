@@ -13,8 +13,6 @@ use crate::object::{Object, ObjectRef};
 use crate::writer::{hoist_appearance_streams, ContentStreamBuilder, ObjectSerializer};
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
-#[cfg(not(target_arch = "wasm32"))]
-use std::io::BufWriter;
 use std::io::{Read, Seek, Write};
 use std::path::Path;
 
@@ -1544,24 +1542,20 @@ impl DocumentEditor {
     /// Write an incremental update to the PDF.
     #[cfg(not(target_arch = "wasm32"))]
     fn write_incremental(&mut self, path: impl AsRef<Path>) -> Result<()> {
-        // Read original file
+        // Read original file and prepare incremental state before touching the
+        // destination path so a mid-save error never truncates an existing file.
         let original_bytes = self.read_source_bytes()?;
         let original_len = original_bytes.len();
-
-        // Open output file
-        let file = File::create(path.as_ref())?;
-        let mut writer = BufWriter::new(file);
-
-        // Write original content
-        writer.write_all(&original_bytes)?;
-
-        // Start incremental update section
-        let update_start = original_len as u64;
+        let prev_xref = self.find_prev_xref_offset(&original_bytes)?;
 
         // Sync form field changes into modified_objects before writing
         if self.acroform_modified {
             self.flush_form_fields_to_modified_objects()?;
         }
+
+        let update_start = original_len as u64;
+        let mut writer = std::io::Cursor::new(original_bytes);
+        writer.set_position(update_start);
 
         // Track new xref entries
         let mut xref_entries: Vec<(u32, u64, u16)> = Vec::new();
@@ -1602,7 +1596,7 @@ impl DocumentEditor {
         write!(writer, "trailer\n")?;
         write!(writer, "<<\n")?;
         write!(writer, "  /Size {}\n", self.next_object_id + 1)?;
-        write!(writer, "  /Prev {}\n", self.find_prev_xref_offset(&original_bytes)?)?;
+        write!(writer, "  /Prev {}\n", prev_xref)?;
 
         // Add /Root reference (from original trailer)
         if let Ok(catalog) = self.source.catalog() {
@@ -1625,7 +1619,7 @@ impl DocumentEditor {
         write!(writer, "{}\n", xref_offset)?;
         write!(writer, "%%EOF\n")?;
 
-        writer.flush()?;
+        std::fs::write(path.as_ref(), writer.into_inner())?;
         Ok(())
     }
 
@@ -1766,9 +1760,12 @@ impl DocumentEditor {
     /// Write a full rewrite of the PDF.
     #[cfg(not(target_arch = "wasm32"))]
     fn write_full(&mut self, path: impl AsRef<Path>, options: &SaveOptions) -> Result<()> {
-        let file = File::create(path.as_ref())?;
-        let mut writer = BufWriter::new(file);
-        self.write_full_to_writer(&mut writer, options)
+        // Buffer the serialized PDF in memory before touching the destination
+        // path so a mid-save error never truncates an existing file.
+        let mut buf = std::io::Cursor::new(Vec::new());
+        self.write_full_to_writer(&mut buf, options)?;
+        std::fs::write(path.as_ref(), buf.into_inner())?;
+        Ok(())
     }
 
     /// Collect all object IDs reachable from the catalog root via BFS.

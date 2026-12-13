@@ -343,7 +343,8 @@ logging = []
 # field's own /DA font cannot render (ISO 32000-1 §12.7.3.3). Opt-in because
 # it adds ~4.5 MB of font data to the binary; when disabled, flattening such a
 # value falls back to the /DA font and emits a warning instead of embedding.
-cjk-form-fonts = []
+# Implies `writer` because embedded fallback fonts require font subsetting.
+cjk-form-fonts = ["writer"]
 
 # Bundle Droid Sans Fallback so the page-render path can substitute a covering
 # CJK font when the source PDF references an Adobe predefined CIDFont

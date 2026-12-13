@@ -153,8 +153,8 @@ echo ""
     echo "─────────────────────────────────────────────────────────────────────────"
     echo ""
 
-    # Get first 3 files from binary extraction
-    SAMPLE_FILES=$(find "$OUTPUT_BINARY" -type f -name "*.md" | head -3)
+    # Get first 3 files from binary extraction (sed avoids SIGPIPE on find under pipefail)
+    SAMPLE_FILES=$(find "$OUTPUT_BINARY" -type f -name "*.md" | sed -n '1,3p')
 
     for BFILE in $SAMPLE_FILES; do
         # Get corresponding pipeline file
