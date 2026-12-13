@@ -133,6 +133,7 @@ fn save_with_encryption_respects_restricted_permissions() {
 /// bytes, #386 (encryption) wraps them. This guards against any
 /// layering bug where the encryption path re-parses the build output
 /// and fails to handle the new content-stream ops.
+#[cfg(feature = "writer")]
 #[test]
 fn save_encrypted_works_with_embedded_font_subsetting() {
     use pdf_oxide::writer::EmbeddedFont;
@@ -294,7 +295,7 @@ fn save_encrypted_read_only_permissions_content_preserved() {
 /// FontFile2 / ToUnicode / FontDescriptor) must survive the encryption
 /// pipeline.  This is the core regression for issue #401.
 /// Uses AES-128 which fully round-trips today.
-#[cfg(feature = "legacy-crypto")]
+#[cfg(all(feature = "legacy-crypto", feature = "writer"))]
 #[test]
 fn save_encrypted_embedded_ttf_content_preserved() {
     use pdf_oxide::writer::EmbeddedFont;
@@ -339,7 +340,7 @@ fn save_encrypted_embedded_ttf_content_preserved() {
 ///
 /// The user reported that `save_with_encryption` with AES-128 produced
 /// a blank PDF when the builder used embedded TrueType fonts.
-#[cfg(feature = "legacy-crypto")]
+#[cfg(all(feature = "legacy-crypto", feature = "writer"))]
 #[test]
 fn two_embedded_fonts_aes128_content_preserved() {
     use pdf_oxide::writer::EmbeddedFont;
@@ -418,6 +419,7 @@ fn two_embedded_fonts_aes128_content_preserved() {
 /// AES-256 + embedded font size check — mirrors the exact API path used by
 /// the Node.js `saveEncrypted` binding. This ensures the fix covers the
 /// default encryption algorithm, not just AES-128.
+#[cfg(feature = "writer")]
 #[test]
 fn save_encrypted_aes256_embedded_font_size_check() {
     use pdf_oxide::writer::EmbeddedFont;
@@ -467,6 +469,7 @@ fn save_encrypted_aes256_embedded_font_size_check() {
 /// Simulates the exact FFI call sequence used by Node.js `saveEncrypted`:
 /// create → register font → a4_page (FFI) → font/at/text ops → done → save_encrypted
 /// This verifies the fix works for the path taken by all language bindings.
+#[cfg(feature = "writer")]
 #[test]
 fn save_encrypted_aes256_ffi_sequence_embedded_font() {
     use pdf_oxide::writer::{DocumentBuilder, EmbeddedFont, PageSize};
@@ -522,6 +525,7 @@ fn save_encrypted_aes256_ffi_sequence_embedded_font() {
 /// Traces the intermediate steps of the embedded-font + AES-256 path.
 /// Checks that DocumentEditor::from_bytes + save_with_options correctly
 /// preserves all objects from the built PDF.
+#[cfg(feature = "writer")]
 #[test]
 fn debug_trace_editor_from_bytes_size() {
     use pdf_oxide::editor::{
@@ -574,6 +578,7 @@ fn debug_trace_editor_from_bytes_size() {
 
 /// Verifies that all_object_ids() returns ALL objects from a built PDF
 /// and that they can all be loaded. This validates the sweep prerequisite.
+#[cfg(feature = "writer")]
 #[test]
 fn all_object_ids_returns_complete_set_for_built_pdf() {
     use pdf_oxide::writer::{DocumentBuilder, EmbeddedFont, PageSize};

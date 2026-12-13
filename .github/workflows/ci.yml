@@ -1770,7 +1770,7 @@ jobs:
           tool: cargo-hack
       - name: Build each feature (singletons + default + all-features)
         # Exclude `fips` from the powerset: fips+legacy-crypto is a compile_error by design
-        # (FIPS 140-3 forbids MD5). The dedicated `fips` job covers --no-default-features --features fips,icc.
+        # (FIPS 140-3 forbids MD5). The dedicated `fips` job covers --no-default-features --features fips,icc,writer.
         run: cargo hack check --each-feature --no-dev-deps --lib --exclude-features fips
 
   # Public-API semver check (PR only — compares against base branch).

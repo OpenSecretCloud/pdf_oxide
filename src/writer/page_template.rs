@@ -336,7 +336,10 @@ pub struct PlaceholderContext {
 impl PlaceholderContext {
     /// Create a new context with current date/time.
     pub fn new(page_number: usize, total_pages: usize) -> Self {
+        #[cfg(feature = "writer")]
         let now = chrono::Local::now();
+        #[cfg(not(feature = "writer"))]
+        let now = chrono::Utc::now();
         Self {
             page_number,
             total_pages,

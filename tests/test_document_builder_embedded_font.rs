@@ -11,6 +11,8 @@
 //! routes matching text through the Type-0 / CIDFontType2 path so the
 //! embedded subset is actually used.
 
+#![cfg(feature = "writer")]
+
 use pdf_oxide::writer::{DocumentBuilder, EmbeddedFont};
 use pdf_oxide::PdfDocument;
 use std::path::Path;

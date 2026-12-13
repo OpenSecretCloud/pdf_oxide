@@ -248,8 +248,10 @@ fn test_encode_text_auto_selection() {
 // English content shrinks DejaVuSans from ~760 KB to under 30 KB.
 // ──────────────────────────────────────────────────────────────────────
 
+#[cfg(feature = "writer")]
 const DEJAVU_SANS: &[u8] = include_bytes!("fixtures/fonts/DejaVuSans.ttf");
 
+#[cfg(feature = "writer")]
 #[test]
 fn test_subset_dejavu_for_english_under_30kb() {
     // Glyph IDs covering a typical English alphabet plus digits and
@@ -292,6 +294,7 @@ fn test_subset_dejavu_for_english_under_30kb() {
     }
 }
 
+#[cfg(feature = "writer")]
 #[test]
 fn test_subset_always_includes_notdef_even_when_caller_omits_it() {
     let mut used = BTreeSet::new();

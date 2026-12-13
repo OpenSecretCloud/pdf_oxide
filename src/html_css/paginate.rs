@@ -230,7 +230,7 @@ pub fn paginate_with_styles<'sty>(
     PaginatedDocument { pages, config }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "writer"))]
 mod tests {
     use super::*;
     use crate::html_css::css::parse_stylesheet;

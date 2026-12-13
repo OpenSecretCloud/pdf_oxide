@@ -139,12 +139,12 @@
 // which does not exist in glibc 2.34 (Amazon Linux 2023, some Ubuntu 22.04 builds).
 // `fips` and `legacy-crypto` are mutually exclusive: FIPS 140-3 forbids MD5
 // and RC4, which `legacy-crypto` pulls in. Build FIPS without legacy crypto:
-//   cargo build --no-default-features --features fips,icc
+//   cargo build --no-default-features --features fips,icc,writer
 #[cfg(all(feature = "fips", feature = "legacy-crypto"))]
 compile_error!(
     "Features `fips` and `legacy-crypto` are mutually exclusive. \
      FIPS 140-3 forbids MD5 (pulled in by `legacy-crypto`). \
-     Build with: --no-default-features --features fips,icc"
+     Build with: --no-default-features --features fips,icc,writer"
 );
 
 // A weak stub redirecting to plain memcmp satisfies the reference on older glibc;

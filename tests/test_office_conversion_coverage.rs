@@ -205,6 +205,7 @@ fn pdf_to_docx_layout_explicit() {
 // Unicode fallback path — Latin Extended + Greek + Cyrillic.
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "writer")]
 #[test]
 fn unicode_fallback_latin_extended() {
     let pdf = build_pdf_from_markdown(
@@ -359,6 +360,7 @@ fn rich_content_flow_all_formats() {
 // font-embedding path that the v0.3.48 work added.
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "writer")]
 #[test]
 fn cjk_content_roundtrip_all_formats() {
     let md = "\
@@ -387,6 +389,7 @@ Mixed: English 中文 日本語 한국어 in one line.
     assert_pdf(&pdf_back);
 }
 
+#[cfg(feature = "writer")]
 #[test]
 fn rtl_content_roundtrip() {
     let md = "\
@@ -461,6 +464,7 @@ fn exhaustive_rich() {
     exhaustive_roundtrip(RICH_MD);
 }
 
+#[cfg(feature = "writer")]
 #[test]
 fn exhaustive_cjk() {
     exhaustive_roundtrip(
@@ -468,6 +472,7 @@ fn exhaustive_cjk() {
     );
 }
 
+#[cfg(feature = "writer")]
 #[test]
 fn exhaustive_rtl() {
     exhaustive_roundtrip(
@@ -475,6 +480,7 @@ fn exhaustive_rtl() {
     );
 }
 
+#[cfg(feature = "writer")]
 #[test]
 fn exhaustive_unicode_extended() {
     exhaustive_roundtrip(

@@ -22,7 +22,28 @@
 
 use std::collections::{BTreeSet, HashMap};
 
+#[cfg(feature = "writer")]
 pub use subsetter::GlyphRemapper;
+
+/// No-op fallback glyph remapper used when the `writer` feature (and its
+/// `subsetter` dependency) is disabled. Every lookup returns `None`, so
+/// callers preserve original glyph IDs unchanged.
+#[cfg(not(feature = "writer"))]
+#[derive(Debug, Default, Clone)]
+pub struct GlyphRemapper;
+
+#[cfg(not(feature = "writer"))]
+impl GlyphRemapper {
+    /// Create an empty remapper.
+    pub fn new() -> Self {
+        Self
+    }
+
+    /// Look up the remapped glyph ID (always `None` without `writer`).
+    pub fn get(&self, _gid: u16) -> Option<u16> {
+        None
+    }
+}
 
 /// Errors from the binary subsetter.
 #[derive(Debug, thiserror::Error)]
@@ -72,22 +93,33 @@ pub fn subset_font_bytes(
     index: u32,
     used_glyphs: &BTreeSet<u16>,
 ) -> Result<(Vec<u8>, GlyphRemapper), SubsetError> {
-    // Always include .notdef (glyph 0) per PDF spec; otherwise PDF readers
-    // that need to render an unmapped character will choke on a font with
-    // no fallback glyph.
-    let mut all = Vec::with_capacity(used_glyphs.len() + 1);
-    all.push(0u16);
-    for &gid in used_glyphs {
-        if gid != 0 {
-            all.push(gid);
+    #[cfg(feature = "writer")]
+    {
+        // Always include .notdef (glyph 0) per PDF spec; otherwise PDF readers
+        // that need to render an unmapped character will choke on a font with
+        // no fallback glyph.
+        let mut all = Vec::with_capacity(used_glyphs.len() + 1);
+        all.push(0u16);
+        for &gid in used_glyphs {
+            if gid != 0 {
+                all.push(gid);
+            }
         }
+
+        let remapper = GlyphRemapper::new_from_glyphs(&all);
+        let subset = subsetter::subset(face_bytes, index, &remapper)
+            .map_err(|e| SubsetError::Subsetter(e.to_string()))?;
+
+        Ok((subset, remapper))
     }
 
-    let remapper = GlyphRemapper::new_from_glyphs(&all);
-    let subset = subsetter::subset(face_bytes, index, &remapper)
-        .map_err(|e| SubsetError::Subsetter(e.to_string()))?;
-
-    Ok((subset, remapper))
+    #[cfg(not(feature = "writer"))]
+    {
+        let _ = (face_bytes, index, used_glyphs);
+        Err(SubsetError::Subsetter(
+            "font subsetting requires the `writer` feature".to_string(),
+        ))
+    }
 }
 
 /// Font subsetter for tracking used glyphs and generating subset metadata.
@@ -435,6 +467,7 @@ mod tests {
     /// the font's SFNT magic bytes — the output must remain a valid CFF font
     /// (starts with "OTTO") so callers can detect the font type and emit the
     /// correct PDF objects (FontFile3 / CIDFontType0, not FontFile2 / CIDFontType2).
+    #[cfg(feature = "writer")]
     #[test]
     fn test_subset_cff_otf_preserves_magic() {
         let font_path =
